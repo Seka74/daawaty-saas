@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دعوة VIP خاصة — Daawaty</title>
+  <link rel="stylesheet" href="daawaty.css">
+  <style>
+    body { transition: background 0.35s ease; }
+    .inv-wrap { max-width: 760px; margin: 0 auto; padding: 28px 16px 80px; }
+    .inv-hero {
+      border-radius: 26px; padding: 40px 28px; text-align: center;
+      border: 1.5px solid var(--inv-accent, #d4af37);
+      background: var(--inv-card, rgba(22,18,14,0.92));
+      box-shadow: 0 28px 70px rgba(0,0,0,0.45);
+      margin-bottom: 22px; position: relative; overflow: hidden;
+    }
+    .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 440px; margin: 22px auto 0; }
+    .cd-box { padding: 12px 6px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
+    .cd-box strong { display: block; font-size: 26px; font-family: 'Plus Jakarta Sans', sans-serif; color: var(--inv-accent, #d4af37); }
+    .cd-box small { font-size: 12px; opacity: 0.78; font-weight: 700; }
+    .inv-card {
+      border-radius: 22px; padding: 24px; margin-bottom: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: var(--inv-card, rgba(22,18,14,0.92));
+    }
+    .timeline-row { display: flex; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .timeline-row:last-child { border-bottom: none; }
+    .theme-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 18px; }
+    .theme-dot {
+      padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      border: 1.5px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.35); color: #fff;
+    }
+    .theme-dot.active { border-color: var(--inv-accent); background: var(--inv-accent); color: #111; }
+  </style>
+</head>
+<body>
+  <div class="inv-wrap">
+    <!-- Subtle Theme Switcher for Showcase -->
+    <div class="theme-bar" id="theme-switcher"></div>
+
+    <!-- MAIN ROYAL INVITATION CARD -->
+    <section class="inv-hero">
+      <div style="font-size:13px; letter-spacing:2px; font-weight:800; color:var(--inv-accent); margin-bottom:10px;">دعوة شخصية خاصة • VIP INVITATION</div>
+      <div class="serif" style="font-size:clamp(38px, 7vw, 56px); color:var(--inv-accent); line-height:1.2; margin-bottom:10px;" id="inv-couple">يوسف &amp; سلمى</div>
+      <p style="font-size:16px; opacity:0.86; max-width:520px; margin:0 auto 18px;">نتشرف بدعوة سيادتكم لحضور حفل زفافنا ومشاركتنا أجمل لحظات العمر</p>
+
+      <div style="display:inline-flex; flex-direction:column; gap:4px; padding:14px 28px; border-radius:16px; border:1px solid var(--inv-accent); background:rgba(255,255,255,0.05); margin-bottom:18px;">
+        <small style="font-size:12px; opacity:0.75;">الدعوة موجّهة إلى</small>
+        <strong style="font-size:21px;" id="guest-name">م. كريم عبد الرحمن</strong>
+        <span style="font-size:13px; color:var(--inv-accent); font-weight:800;" id="guest-seat">طاولة 1 (VIP) • مسموح بـ 2 مرافق</span>
+      </div>
+
+      <div style="font-size:15.5px; font-weight:800; margin-top:6px;" id="inv-datetime"></div>
+      <div style="font-size:14.5px; opacity:0.82; margin-top:4px;" id="inv-venue"></div>
+
+      <div class="countdown" id="countdown"></div>
+
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:24px;">
+        <a id="maps-btn" target="_blank" class="btn btn-gold">اللوكيشن على Google Maps</a>
+        <button class="btn btn-outline" style="color:inherit; border-color:var(--inv-accent);" onclick="downloadICS()">إضافة الموعد للتقويم</button>
+      </div>
+    </section>
+
+    <!-- PERSONAL SINGLE-USE VIP QR TICKET -->
+    <section class="inv-card" style="text-align:center;">
+      <h2 style="font-size:21px; font-weight:900; color:var(--inv-accent); margin-bottom:6px;">بطاقة الدخول الذكية (Single-Use QR)</h2>
+      <p style="font-size:13.5px; opacity:0.8; margin-bottom:16px;">يُرجى إبراز هذا الكود عند بوابة القاعة — الكود شخصي ويُمسح مرة واحدة فقط لمنع التكرار</p>
+      <img id="guest-qr" alt="Guest QR" style="width:185px; height:185px; background:#fff; padding:10px; border-radius:16px; margin-bottom:12px;">
+      <div class="num" style="font-size:22px; font-weight:900; letter-spacing:2px; color:var(--inv-accent);" id="guest-code">DW-1001</div>
+      <div id="guest-checkin-status" style="margin-top:8px;"></div>
+    </section>
+
+    <!-- RSVP CONFIRMATION -->
+    <section class="inv-card">
+      <h2 style="font-size:20px; font-weight:900; color:var(--inv-accent); margin-bottom:14px;">تأكيد الحضور وعدد المرافقين (RSVP)</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label style="color:inherit; opacity:0.8;">حالة الحضور</label>
+          <select id="rsvp-status" class="select">
+            <option value="confirmed">سأحضر بكل سرور</option>
+            <option value="declined">أعتذر عن الحضور</option>
+          </select>
+        </div>
+        <div class="field">
+          <label style="color:inherit; opacity:0.8;">عدد الأشخاص (شامل الضيف)</label>
+          <input id="rsvp-comp" type="number" min="1" max="6" value="2" class="input num">
+        </div>
+      </div>
+      <div class="field">
+        <label style="color:inherit; opacity:0.8;">ملاحظات إضافية (طعام خاص / مقاعد)</label>
+        <input id="rsvp-notes" class="input" placeholder="مثال: وجبة نباتية أو كرسي قريب من المدخل">
+      </div>
+      <button class="btn btn-gold" style="width:100%;" onclick="saveRsvp()">حفظ وتأكيد الرد</button>
+    </section>
+
+    <!-- SCHEDULE & DRESS CODE -->
+    <section class="inv-card">
+      <h2 style="font-size:20px; font-weight:900; color:var(--inv-accent); margin-bottom:12px;">برنامج الحفل وتفاصيل الدخول</h2>
+      <div id="schedule-list"></div>
+      <div style="margin-top:16px; padding:14px; border-radius:14px; background:rgba(255,255,255,0.05); font-size:14px;">
+        <div><strong>الزي المقترح (Dress Code):</strong> <span id="inv-dress"></span></div>
+        <div style="margin-top:6px; opacity:0.82;" id="inv-kids"></div>
+      </div>
+    </section>
+
+    <!-- DIGITAL GIFT / INSTAPAY -->
+    <section class="inv-card">
+      <h2 style="font-size:20px; font-weight:900; color:var(--inv-accent); margin-bottom:8px;">هدية العروسين الإلكترونية (النقوط الرقمي)</h2>
+      <p style="font-size:13.5px; opacity:0.8; margin-bottom:14px;">للضيوف المسافرين أو الراغبين في إرسال تهنئة رقمية مباشرة عبر InstaPay</p>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <input id="instapay-box" class="input latin" readonly style="flex:1; min-width:200px;">
+        <button class="btn btn-gold" onclick="copyInstapay()">نسخ حساب InstaPay</button>
+      </div>
+    </section>
+
+    <!-- WISH WALL -->
+    <section class="inv-card">
+      <h2 style="font-size:20px; font-weight:900; color:var(--inv-accent); margin-bottom:14px;">دفتر التهاني والذكريات</h2>
+      <div class="field"><input id="wish-name" class="input" placeholder="اسمك"></div>
+      <div class="field"><textarea id="wish-msg" class="textarea" rows="3" placeholder="اكتب كلمة جميلة وتهنئة للعروسين..."></textarea></div>
+      <button class="btn btn-gold" style="width:100%; margin-bottom:18px;" onclick="addWish()">إضافة التهنئة لدفتر الفرح</button>
+      <div id="wishes-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </section>
+
+    <div style="text-align:center; font-size:13px; opacity:0.65; margin-top:20px;">
+      تم تصميم هذه الدعوة عبر منصة <strong>Daawaty</strong> • <a href="index.html" style="text-decoration:underline;">اصنع دعوتك الآن</a>
+    </div>
+  </div>
+
+  <script src="daawaty-core.js"></script>
+  <script>
+    let state = DAAWATY.load();
+    const qp = new URLSearchParams(location.search);
+    const guestCode = qp.get('guest') || state.guests[0]?.code || 'DW-1001';
+    let activeThemeId = qp.get('theme') || state.event.theme || 'royal-gold';
+
+    function applyTheme(tid) {
+      activeThemeId = tid;
+      const t = DAAWATY.INVITE_THEMES.find(x => x.id === tid) || DAAWATY.INVITE_THEMES[0];
+      document.body.style.background = t.bg;
+      document.body.style.color = t.text;
+      document.documentElement.style.setProperty('--inv-accent', t.accent);
+      document.documentElement.style.setProperty('--inv-card', t.cardBg);
+      document.getElementById('theme-switcher').innerHTML = DAAWATY.INVITE_THEMES.map(x => `
+        <button class="theme-dot ${x.id === tid ? 'active' : ''}" onclick="applyTheme('${x.id}')">${x.name}</button>
+      `).join('');
+    }
+
+    function renderInvite() {
+      state = DAAWATY.load();
+      const ev = state.event;
+      const g = state.guests.find(x => x.code === guestCode) || state.guests[0];
+      document.getElementById('inv-couple').textContent = ev.couple;
+      document.getElementById('guest-name').textContent = g.name;
+      document.getElementById('guest-seat').textContent = `${g.table} • فئة ${g.group} • عدد المرافقين: ${g.companions}`;
+      document.getElementById('inv-datetime').textContent = `التاريخ: ${ev.date} • الساعة ${ev.time}`;
+      document.getElementById('inv-venue').textContent = `${ev.venueName} — ${ev.venueAddress}`;
+      document.getElementById('maps-btn').href = ev.mapsUrl;
+      document.getElementById('guest-code').textContent = g.code;
+      document.getElementById('guest-qr').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(g.code)}`;
+      document.getElementById('guest-checkin-status').innerHTML = g.checkedIn
+        ? `<span class="badge badge-rose">تم استخدام التذكرة للدخول الساعة ${g.checkedInAt || ''}</span>`
+        : `<span class="badge badge-emerald">تذكرة صالحة وجاهزة للمسح على البوابة</span>`;
+
+      document.getElementById('rsvp-status').value = g.rsvp === 'declined' ? 'declined' : 'confirmed';
+      document.getElementById('rsvp-comp').value = g.companions || 1;
+      document.getElementById('rsvp-notes').value = g.notes || '';
+      document.getElementById('wish-name').value = g.name;
+      document.getElementById('inv-dress').textContent = ev.dressCode;
+      document.getElementById('inv-kids').textContent = ev.kidsPolicy;
+      document.getElementById('instapay-box').value = ev.instapayHandle;
+
+      document.getElementById('schedule-list').innerHTML = ev.schedule.map(s => `
+        <div class="timeline-row">
+          <span class="badge badge-gold num" style="min-width:86px; justify-content:center;">${s.time}</span>
+          <strong style="font-size:15px;">${s.title}</strong>
+        </div>
+      `).join('');
+
+      document.getElementById('wishes-list').innerHTML = state.wishes.filter(w => w.approved).map(w => `
+        <div style="padding:14px 16px; border-radius:14px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><strong>${w.name}</strong><small style="opacity:0.65;">${w.at}</small></div>
+          <div style="font-size:14.5px; opacity:0.9;">${w.msg}</div>
+        </div>
+      `).join('');
+    }
+
+    function tickCountdown() {
+      const target = new Date(state.event.date + 'T' + state.event.time + ':00').getTime();
+      const diff = Math.max(0, target - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('countdown').innerHTML = `
+        <div class="cd-box"><strong>${d}</strong><small>يوم</small></div>
+        <div class="cd-box"><strong>${h}</strong><small>ساعة</small></div>
+        <div class="cd-box"><strong>${m}</strong><small>دقيقة</small></div>
+        <div class="cd-box"><strong>${s}</strong><small>ثانية</small></div>
+      `;
+    }
+
+    function saveRsvp() {
+      const g = state.guests.find(x => x.code === guestCode) || state.guests[0];
+      g.rsvp = document.getElementById('rsvp-status').value;
+      g.companions = Number(document.getElementById('rsvp-comp').value) || 1;
+      g.notes = document.getElementById('rsvp-notes').value.trim();
+      DAAWATY.save(state);
+      renderInvite();
+      DAAWATY.toast('تم حفظ تأكيد حضورك بنجاح');
+    }
+
+    function addWish() {
+      const name = document.getElementById('wish-name').value.trim();
+      const msg = document.getElementById('wish-msg').value.trim();
+      if (!name || !msg) return DAAWATY.toast('اكتب اسمك والتهنئة أولاً');
+      state.wishes.unshift({ id: 'W' + Date.now(), name, msg, approved: true, at: 'الآن' });
+      DAAWATY.save(state);
+      document.getElementById('wish-msg').value = '';
+      renderInvite();
+      DAAWATY.toast('شكراً لك! تمت إضافة تهنئتك لدفتر العروسين');
+    }
+
+    function copyInstapay() {
+      navigator.clipboard?.writeText(state.event.instapayHandle);
+      DAAWATY.toast('تم نسخ حساب InstaPay بنجاح');
+    }
+
+    function downloadICS() {
+      const ev = state.event;
+      const dt = ev.date.replace(/-/g, '') + 'T200000';
+      const ics = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:${ev.title}\nDTSTART:${dt}\nLOCATION:${ev.venueName}\nEND:VEVENT\nEND:VCALENDAR`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+      a.download = 'daawaty-invite.ics'; a.click();
+    }
+
+    applyTheme(activeThemeId);
+    renderInvite();
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
+  </script>
+</body>
+</html>
