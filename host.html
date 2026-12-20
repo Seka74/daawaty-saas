@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة تحكم القاعة والعرسان — Daawaty Host OS</title>
+  <link rel="stylesheet" href="daawaty.css">
+  <style>
+    .scan-box {
+      padding: 26px; border-radius: 20px; text-align: center;
+      border: 2px dashed var(--border-strong); background: var(--bg-2);
+    }
+    .scan-res { margin-top: 18px; padding: 18px; border-radius: 16px; font-weight: 800; display: none; }
+    .scan-ok { display: block; background: var(--emerald-soft); border: 2px solid var(--emerald); color: var(--emerald); }
+    .scan-bad { display: block; background: var(--rose-soft); border: 2px solid var(--rose); color: var(--rose); }
+  </style>
+</head>
+<body>
+  <div class="dash-shell">
+    <aside class="dash-sidebar">
+      <a href="index.html" class="dw-brand" style="padding:4px 8px 16px;">
+        <div class="dw-mark" id="side-logo"></div>
+        <div class="latin">Daawa<span style="color:var(--gold);">ty</span> <small style="display:block; font-size:11px; color:var(--text-muted);">Host &amp; Gate OS</small></div>
+      </a>
+
+      <button class="dash-nav-item active" data-sec="overview" onclick="openSec('overview')"><span class="ico-slot" data-i="chart"></span>ملخص الحفل والحضور</button>
+      <button class="dash-nav-item" data-sec="guests" onclick="openSec('guests')"><span class="ico-slot" data-i="users"></span>قائمة الضيوف والطاولات</button>
+      <button class="dash-nav-item" data-sec="scanner" onclick="openSec('scanner')"><span class="ico-slot" data-i="qr"></span>ماسح بوابة QR (مانع التكرار)</button>
+      <button class="dash-nav-item" data-sec="designer" onclick="openSec('designer')"><span class="ico-slot" data-i="palette"></span>تصميم الدعوة والثيم</button>
+      <button class="dash-nav-item" data-sec="wishes" onclick="openSec('wishes')"><span class="ico-slot" data-i="heart"></span>إدارة دفتر التهاني</button>
+
+      <div style="margin-top:auto; padding-top:16px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+        <a href="invite.html?guest=DW-1001" target="_blank" class="btn btn-outline btn-sm" style="width:100%;">معاينة دعوة ضيف VIP</a>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost btn-sm" style="flex:1;" id="theme-btn">تبديل المظهر</button>
+          <a href="auth.html" class="btn btn-danger btn-sm">خروج</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:22px;">
+        <div>
+          <span class="badge badge-gold">لوحة إدارة القاعة والعرسان — مستقلة 100%</span>
+          <h1 style="font-size:26px; font-weight:900; margin-top:4px;" id="host-ev-title">حفل زفاف يوسف &amp; سلمى</h1>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="openSec('scanner')">فتح ماسح بوابة QR</button>
+          <button class="btn btn-outline" onclick="exportGuestsCsv()">تصدير قائمة الضيوف Excel</button>
+        </div>
+      </div>
+
+      <!-- 1. OVERVIEW -->
+      <section id="sec-overview" class="host-sec">
+        <div class="grid-4" id="host-kpis" style="margin-bottom:22px;"></div>
+        <div class="card-flat">
+          <h3 style="font-weight:900; margin-bottom:12px;">حالة الدعوات والدخول المباشر</h3>
+          <div class="table-wrap">
+            <table class="dw-table">
+              <thead><tr><th>الكود</th><th>اسم الضيف</th><th>الفئة / الطاولة</th><th>تأكيد RSVP</th><th>حالة البوابة</th></tr></thead>
+              <tbody id="ov-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. GUESTS & TABLES -->
+      <section id="sec-guests" class="host-sec" style="display:none;">
+        <div class="card-flat" style="margin-bottom:18px;">
+          <h2 style="font-size:19px; font-weight:900; margin-bottom:14px;">إضافة ضيف جديد وتوليد كود QR شخصي فوري</h2>
+          <div class="grid-4" style="align-items:end;">
+            <div class="field" style="margin:0;"><label>اسم الضيف *</label><input id="ng-name" class="input" placeholder="مثال: م. خالد حسن"></div>
+            <div class="field" style="margin:0;"><label>رقم الواتساب</label><input id="ng-phone" class="input num" placeholder="010xxxxxxxx"></div>
+            <div class="field" style="margin:0;"><label>الطاولة / الفئة</label><input id="ng-table" class="input" value="طاولة 3 (VIP)"></div>
+            <button class="btn btn-gold" onclick="addGuest()">إضافة + توليد QR</button>
+          </div>
+        </div>
+
+        <div class="card-flat">
+          <div class="table-wrap">
+            <table class="dw-table">
+              <thead><tr><th>الكود</th><th>الضيف</th><th>الطاولة</th><th>المرافقين</th><th>RSVP</th><th>البوابة</th><th>إرسال الدعوة</th></tr></thead>
+              <tbody id="guests-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ANTI-DUPLICATE GATE QR SCANNER -->
+      <section id="sec-scanner" class="host-sec" style="display:none;">
+        <div class="card-flat" style="max-width:680px; margin:0 auto;">
+          <h2 style="font-size:22px; font-weight:900; text-align:center; margin-bottom:8px;">ماسح بوابة القاعة الذكي (مانع التذاكر المكررة)</h2>
+          <p style="font-size:14px; color:var(--text-muted); text-align:center; margin-bottom:20px;">امسح كود QR أو أدخل كود التذكرة (جرّب <strong class="latin">DW-1001</strong> للدخول الصالح، أو <strong class="latin">DW-1002</strong> لتجربة تنبيه التذكرة المستخدمة مسبقاً!)</p>
+          <div class="scan-box">
+            <div style="display:flex; gap:10px; max-width:460px; margin:0 auto;">
+              <input id="scan-input" class="input latin" style="text-align:center; font-size:19px; font-weight:800;" placeholder="DW-1001">
+              <button class="btn btn-gold" onclick="verifyGateCode()">تحقق ودخول</button>
+            </div>
+            <div id="scan-res" class="scan-res"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. EVENT DESIGNER -->
+      <section id="sec-designer" class="host-sec" style="display:none;">
+        <div class="card-flat" style="max-width:740px;">
+          <h2 style="font-size:20px; font-weight:900; margin-bottom:16px;">تخصيص تفاصيل الحفل والثيم الملكي</h2>
+          <div class="grid-2">
+            <div class="field"><label>أسماء العروسين / عنوان الحفل</label><input id="ed-couple" class="input"></div>
+            <div class="field"><label>الثيم المختار</label><select id="ed-theme" class="select"></select></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>تاريخ الحفل</label><input id="ed-date" type="date" class="input num"></div>
+            <div class="field"><label>وقت البداية</label><input id="ed-time" type="time" class="input num"></div>
+          </div>
+          <div class="field"><label>اسم القاعة والفندق</label><input id="ed-venue" class="input"></div>
+          <div class="grid-2">
+            <div class="field"><label>الزي المقترح (Dress Code)</label><input id="ed-dress" class="input"></div>
+            <div class="field"><label>حساب InstaPay للنقوط الرقمي</label><input id="ed-insta" class="input latin"></div>
+          </div>
+          <button class="btn btn-gold" onclick="saveEventDesign()">حفظ وتحديث كل الدعوات فوراً</button>
+        </div>
+      </section>
+
+      <!-- 5. WISHES MODERATION -->
+      <section id="sec-wishes" class="host-sec" style="display:none;">
+        <div class="card-flat">
+          <h2 style="font-size:20px; font-weight:900; margin-bottom:14px;">مراجعة وإدارة تهاني الضيوف</h2>
+          <div id="host-wishes-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="daawaty-core.js"></script>
+  <script>
+    let state = DAAWATY.load();
+    document.getElementById('side-logo').innerHTML = DAAWATY.ICO.spark;
+    document.querySelectorAll('.ico-slot').forEach(el => { el.innerHTML = DAAWATY.ICO[el.dataset.i] || ''; });
+    document.getElementById('theme-btn').onclick = () => DAAWATY.toggleTheme();
+
+    function openSec(sec) {
+      document.querySelectorAll('.host-sec').forEach(s => s.style.display = 'none');
+      document.getElementById('sec-' + sec).style.display = 'block';
+      document.querySelectorAll('.dash-nav-item').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+      renderAll();
+    }
+
+    function renderAll() {
+      state = DAAWATY.load();
+      document.getElementById('host-ev-title').textContent = state.event.title;
+      const totalG = state.guests.length;
+      const confirmed = state.guests.filter(g => g.rsvp === 'confirmed').length;
+      const checkedIn = state.guests.filter(g => g.checkedIn).length;
+      const totalSeats = state.guests.filter(g => g.rsvp === 'confirmed').reduce((s, g) => s + Number(g.companions || 1), 0);
+
+      document.getElementById('host-kpis').innerHTML = `
+        <div class="card-flat"><div style="font-size:13px; color:var(--text-muted);">إجمالي الدعوات الصادرة</div><div class="num" style="font-size:28px; font-weight:900;">${totalG}</div></div>
+        <div class="card-flat"><div style="font-size:13px; color:var(--text-muted);">مؤكدين الحضور (RSVP)</div><div class="num" style="font-size:28px; font-weight:900; color:var(--gold);">${confirmed}</div></div>
+        <div class="card-flat"><div style="font-size:13px; color:var(--text-muted);">إجمالي المقاعد المحجوزة</div><div class="num" style="font-size:28px; font-weight:900;">${totalSeats}</div></div>
+        <div class="card-flat"><div style="font-size:13px; color:var(--text-muted);">تم دخولهم من البوابة</div><div class="num" style="font-size:28px; font-weight:900; color:var(--emerald);">${checkedIn}</div></div>
+      `;
+
+      document.getElementById('ov-tbody').innerHTML = state.guests.map(g => `
+        <tr>
+          <td class="num"><strong>${g.code}</strong></td>
+          <td>${g.name}</td>
+          <td>${g.table}</td>
+          <td><span class="badge ${g.rsvp === 'confirmed' ? 'badge-emerald' : g.rsvp === 'declined' ? 'badge-rose' : 'badge-gold'}">${g.rsvp === 'confirmed' ? 'مؤكد' : g.rsvp === 'declined' ? 'معتذر' : 'قيد الرد'}</span></td>
+          <td><span class="badge ${g.checkedIn ? 'badge-emerald' : 'badge-gold'}">${g.checkedIn ? 'دخل القاعة (' + g.checkedInAt + ')' : 'لم يدخل بعد'}</span></td>
+        </tr>
+      `).join('');
+
+      const baseInv = location.origin + location.pathname.replace('host.html', 'invite.html');
+      document.getElementById('guests-tbody').innerHTML = state.guests.map(g => {
+        const link = `${baseInv}?guest=${encodeURIComponent(g.code)}`;
+        const waText = encodeURIComponent(`أهلاً ${g.name}، يشرفنا دعوتك لحضور ${state.event.title}. افتح بطاقة دعوتك الخاصة وكود الدخول من هنا: ${link}`);
+        return `<tr>
+          <td class="num"><strong>${g.code}</strong></td>
+          <td>${g.name}<div class="num" style="font-size:12px; color:var(--text-dim);">${g.phone}</div></td>
+          <td>${g.table}</td>
+          <td class="num">${g.companions}</td>
+          <td><span class="badge ${g.rsvp === 'confirmed' ? 'badge-emerald' : 'badge-gold'}">${g.rsvp === 'confirmed' ? 'مؤكد' : 'قيد الرد'}</span></td>
+          <td><span class="badge ${g.checkedIn ? 'badge-emerald' : 'badge-gold'}">${g.checkedIn ? 'دخل' : 'بالانتظار'}</span></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a class="btn btn-gold btn-sm" target="_blank" href="https://wa.me/2${g.phone}?text=${waText}">واتساب</a>
+            <a class="btn btn-outline btn-sm" target="_blank" href="${link}">عرض</a>
+          </td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('ed-couple').value = state.event.couple;
+      document.getElementById('ed-date').value = state.event.date;
+      document.getElementById('ed-time').value = state.event.time;
+      document.getElementById('ed-venue').value = state.event.venueName;
+      document.getElementById('ed-dress').value = state.event.dressCode;
+      document.getElementById('ed-insta').value = state.event.instapayHandle;
+      document.getElementById('ed-theme').innerHTML = DAAWATY.INVITE_THEMES.map(t => `<option value="${t.id}" ${t.id === state.event.theme ? 'selected' : ''}>${t.name}</option>`).join('');
+
+      document.getElementById('host-wishes-list').innerHTML = state.wishes.map(w => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px; border-radius:14px; background:var(--bg-2); border:1px solid var(--border);">
+          <div><strong>${w.name}</strong><div style="font-size:14px; color:var(--text-muted);">${w.msg}</div></div>
+          <button class="btn btn-danger btn-sm" onclick="delWish('${w.id}')">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    function addGuest() {
+      const name = document.getElementById('ng-name').value.trim();
+      if (!name) return DAAWATY.toast('أدخل اسم الضيف');
+      const code = 'DW-' + Math.floor(1000 + Math.random() * 9000);
+      state.guests.unshift({ code, name, phone: document.getElementById('ng-phone').value.trim() || '01000000000', group: 'VIP', table: document.getElementById('ng-table').value.trim() || 'طاولة 3', companions: 2, rsvp: 'pending', checkedIn: false, checkedInAt: null, notes: '' });
+      DAAWATY.save(state);
+      document.getElementById('ng-name').value = '';
+      renderAll(); DAAWATY.toast(`تمت إضافة ${name} بكود ${code}`);
+    }
+
+    function verifyGateCode() {
+      const code = document.getElementById('scan-input').value.trim().toUpperCase();
+      const box = document.getElementById('scan-res');
+      const g = state.guests.find(x => x.code.toUpperCase() === code);
+      if (!g) {
+        box.className = 'scan-res scan-bad';
+        box.innerHTML = `تذكرة غير صالحة أو غير مسجلة في القائمة (${code})`;
+        return;
+      }
+      if (g.checkedIn) {
+        box.className = 'scan-res scan-bad';
+        box.innerHTML = `تحذير أمني: هذه التذكرة مُستخدمة مسبقاً!<br><small>الضيف: ${g.name} • تم الدخول الساعة ${g.checkedInAt}</small>`;
+        return;
+      }
+      const nowStr = new Date().toTimeString().slice(0, 5);
+      g.checkedIn = true; g.checkedInAt = nowStr;
+      DAAWATY.save(state); renderAll();
+      box.className = 'scan-res scan-ok';
+      box.innerHTML = `دخول مسموح — أهلاً وسهلاً ${g.name}<br><small>${g.table} • عدد المرافقين المسموح بهم: ${g.companions} • وقت الدخول: ${nowStr}</small>`;
+    }
+    document.getElementById('scan-input').addEventListener('keydown', e => { if (e.key === 'Enter') verifyGateCode(); });
+
+    function saveEventDesign() {
+      state.event.couple = document.getElementById('ed-couple').value.trim() || state.event.couple;
+      state.event.title = 'حفل زفاف ' + state.event.couple;
+      state.event.theme = document.getElementById('ed-theme').value;
+      state.event.date = document.getElementById('ed-date').value;
+      state.event.time = document.getElementById('ed-time').value;
+      state.event.venueName = document.getElementById('ed-venue').value.trim();
+      state.event.dressCode = document.getElementById('ed-dress').value.trim();
+      state.event.instapayHandle = document.getElementById('ed-insta').value.trim();
+      DAAWATY.save(state); renderAll(); DAAWATY.toast('تم حفظ تصميم الدعوة وتحديث جميع الروابط');
+    }
+    function delWish(id) { state.wishes = state.wishes.filter(w => w.id !== id); DAAWATY.save(state); renderAll(); }
+    function exportGuestsCsv() {
+      const rows = [['الكود', 'الاسم', 'الموبايل', 'الطاولة', 'المرافقين', 'RSVP', 'دخول البوابة']];
+      state.guests.forEach(g => rows.push([g.code, g.name, g.phone, g.table, g.companions, g.rsvp, g.checkedIn ? 'نعم' : 'لا']));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'daawaty-guests.csv'; a.click();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
