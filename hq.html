@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daawaty Super Admin HQ</title>
+  <link rel="stylesheet" href="daawaty.css">
+</head>
+<body>
+  <header class="dw-nav">
+    <div class="dw-nav-in">
+      <a href="index.html" class="dw-brand"><div class="dw-mark" id="nav-logo"></div><div class="latin">Daawa<span style="color:var(--gold);">ty</span> <small style="font-size:12px;">HQ</small></div></a>
+      <div class="dw-actions">
+        <button class="btn btn-ghost btn-icon" id="theme-btn"></button>
+        <a href="host.html" class="btn btn-outline btn-sm">لوحة القاعة</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding:36px 24px 64px;">
+    <div id="hq-lock" class="card" style="max-width:420px; margin:60px auto; text-align:center;">
+      <h2 style="font-weight:900; margin-bottom:8px;">غرفة التحكم الرئيسية — Daawaty HQ</h2>
+      <p style="font-size:14px; color:var(--text-muted); margin-bottom:16px;">أدخل رمز السوبر أدمن لإدارة القاعات والمناسبات المشتركة</p>
+      <input type="password" id="hq-pin" class="input num" style="text-align:center; font-size:20px; letter-spacing:4px; margin-bottom:14px;" placeholder="••••">
+      <button class="btn btn-gold" style="width:100%;" onclick="unlock()">دخول السوبر أدمن</button>
+    </div>
+
+    <div id="hq-app" style="display:none;">
+      <h1 style="font-size:28px; font-weight:900; margin-bottom:18px;">القاعات والبلانرز والمناسبات المشتركة</h1>
+      <div class="grid-3" id="hq-kpis" style="margin-bottom:22px;"></div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="dw-table">
+            <thead><tr><th>العميل / القاعة</th><th>المسؤول</th><th>الباقة</th><th>عدد المناسبات</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody id="hq-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="daawaty-core.js"></script>
+  <script>
+    document.getElementById('nav-logo').innerHTML = DAAWATY.ICO.spark;
+    const syncT = () => { document.getElementById('theme-btn').innerHTML = document.documentElement.getAttribute('data-theme') === 'dark' ? DAAWATY.ICO.sun : DAAWATY.ICO.moon; };
+    syncT(); document.getElementById('theme-btn').onclick = () => { DAAWATY.toggleTheme(); syncT(); };
+
+    function unlock() {
+      if (document.getElementById('hq-pin').value.trim() === '7474') {
+        document.getElementById('hq-lock').style.display = 'none';
+        document.getElementById('hq-app').style.display = 'block';
+        render();
+      } else DAAWATY.toast('رمز السوبر أدمن غير صحيح');
+    }
+    document.getElementById('hq-pin').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+
+    function render() {
+      const s = DAAWATY.load();
+      const rev = s.halls.filter(h => h.status === 'active').reduce((sum, h) => sum + Number(h.price || 0), 0);
+      document.getElementById('hq-kpis').innerHTML = `
+        <div class="card-flat"><div style="font-size:13px; color:var(--text-muted);">إجمالي المشتركين</div><div class="num" style="font-size:28px; font-weight:900;">${s.halls.length}</div></div>
+        <div class="card-flat"><div style="font-size:13px; color:var(--text-muted);">المناسبات النشطة</div><div class="num" style="font-size:28px; font-weight:900; color:var(--gold);">${s.halls.reduce((a, b) => a + b.eventsCount, 0)}</div></div>
+        <div class="card-flat"><div style="font-size:13px; color:var(--text-muted);">الإيرادات النشطة</div><div class="num" style="font-size:28px; font-weight:900; color:var(--emerald);">${rev.toLocaleString('en-US')} ج.م</div></div>
+      `;
+      document.getElementById('hq-tbody').innerHTML = s.halls.map(h => `
+        <tr>
+          <td><strong>${h.name}</strong></td>
+          <td>${h.owner}<div class="num" style="font-size:12px; color:var(--text-dim);">${h.phone}</div></td>
+          <td>${h.plan === 'hall-monthly' ? 'قاعة (800 ج.م/شهر)' : 'مناسبة (500 ج.م)'}</td>
+          <td class="num">${h.eventsCount}</td>
+          <td><span class="badge ${h.status === 'active' ? 'badge-emerald' : 'badge-rose'}">${h.status === 'active' ? 'نشط' : 'موقوف'}</span></td>
+          <td style="display:flex; gap:6px;">
+            <button class="btn btn-gold btn-sm" onclick="toggle('${h.id}')">${h.status === 'active' ? 'إيقاف' : 'تفعيل'}</button>
+            <a class="btn btn-outline btn-sm" target="_blank" href="https://wa.me/2${h.phone}">واتساب</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+    function toggle(id) {
+      const s = DAAWATY.load();
+      const h = s.halls.find(x => x.id === id);
+      if (h) { h.status = h.status === 'active' ? 'suspended' : 'active'; DAAWATY.save(s); render(); DAAWATY.toast('تم تحديث الحالة'); }
+    }
+  </script>
+</body>
+</html>
