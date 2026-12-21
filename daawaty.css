@@ -155,10 +155,11 @@ table.dw-table td { padding: 13px 14px; border-bottom: 1px solid var(--border); 
   .dw-links { display: none; }
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-3 { grid-template-columns: 1fr; }
-  .dash-shell { grid-template-columns: 1fr; }
-  .dash-sidebar { position: relative; height: auto; border-left: none; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; padding: 12px; }
-  .dash-nav-item { width: auto; padding: 8px 12px; font-size: 13px; }
-  .dash-main { padding: 18px 16px; }
+  .dash-shell { display: block !important; grid-template-columns: 1fr !important; }
+  .dash-sidebar { position: static !important; width: 100% !important; height: auto !important; border-left: none; border-bottom: 1px solid var(--border); flex-direction: row !important; flex-wrap: nowrap; overflow-x: auto; padding: 10px 12px; gap: 6px; -webkit-overflow-scrolling: touch; }
+  .dash-sidebar .dw-brand { padding: 4px 8px !important; flex-shrink: 0; font-size: 16px; }
+  .dash-nav-item { width: auto !important; flex-shrink: 0; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
+  .dash-main { padding: 16px 14px; width: 100%; }
 }
 @media (max-width: 640px) {
   .grid-2, .grid-4 { grid-template-columns: 1fr; }
