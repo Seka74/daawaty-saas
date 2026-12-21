@@ -124,6 +124,12 @@
     } catch { return null; }
   }
 
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
   initTheme();
-  global.DAAWATY = { load, save, getSession, setSession, initTheme, toggleTheme, toast, startGoogleOAuth, handleGoogleReturn, ICO, INVITE_THEMES };
+  global.DAAWATY = { load, save, getSession, setSession, initTheme, toggleTheme, toast, esc, startGoogleOAuth, handleGoogleReturn, ICO, INVITE_THEMES };
 })(window);
