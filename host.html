@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>لوحة تحكم القاعة والعرسان — Daawaty Host OS</title>
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="daawaty.css">
   <style>
     .scan-box {
@@ -16,7 +17,19 @@
   </style>
 </head>
 <body>
-  <div class="dash-shell">
+  <!-- STRICT HOST AUTH GATE (Blocks unauthorized access without Host login!) -->
+  <div id="host-auth-gate" style="display:none; min-height:100vh; align-items:center; justify-content:center; padding:24px;">
+    <div class="card" style="max-width:460px; width:100%; text-align:center;">
+      <div class="dw-mark" style="margin:0 auto 14px;" id="gate-logo"></div>
+      <span class="badge badge-gold">منطقة محمية لإدارة القاعة والعرسان</span>
+      <h1 style="font-size:24px; font-weight:900; margin:12px 0 8px;">يجب تسجيل الدخول لإدارة الحفل</h1>
+      <p style="font-size:14px; color:var(--text-muted); margin-bottom:20px;">قائمة الضيوف وماسح بوابة QR محمية لحساب صاحب الحفل أو مدير القاعة فقط.</p>
+      <a href="auth.html" class="btn btn-gold btn-lg" style="width:100%; margin-bottom:10px;">تسجيل الدخول بحساب جوجل / الإيميل</a>
+      <a href="invite.html?guest=DW-1001" class="btn btn-outline" style="width:100%;">معاينة دعوة ضيف عامة</a>
+    </div>
+  </div>
+
+  <div class="dash-shell" id="host-shell">
     <aside class="dash-sidebar">
       <a href="index.html" class="dw-brand" style="padding:4px 8px 16px;">
         <div class="dw-mark" id="side-logo"></div>
@@ -135,9 +148,19 @@
   <script src="daawaty-core.js"></script>
   <script>
     let state = DAAWATY.load();
+    const esc = DAAWATY.esc;
     document.getElementById('side-logo').innerHTML = DAAWATY.ICO.spark;
+    const gateLogo = document.getElementById('gate-logo');
+    if (gateLogo) gateLogo.innerHTML = DAAWATY.ICO.spark;
     document.querySelectorAll('.ico-slot').forEach(el => { el.innerHTML = DAAWATY.ICO[el.dataset.i] || ''; });
     document.getElementById('theme-btn').onclick = () => DAAWATY.toggleTheme();
+
+    // Enforce Host Auth Gate
+    const _session = DAAWATY.getSession();
+    if (!_session || !_session.name) {
+      document.getElementById('host-shell').style.display = 'none';
+      document.getElementById('host-auth-gate').style.display = 'flex';
+    }
 
     function openSec(sec) {
       document.querySelectorAll('.host-sec').forEach(s => s.style.display = 'none');
@@ -163,11 +186,11 @@
 
       document.getElementById('ov-tbody').innerHTML = state.guests.map(g => `
         <tr>
-          <td class="num"><strong>${g.code}</strong></td>
-          <td>${g.name}</td>
-          <td>${g.table}</td>
+          <td class="num"><strong>${esc(g.code)}</strong></td>
+          <td>${esc(g.name)}</td>
+          <td>${esc(g.table)}</td>
           <td><span class="badge ${g.rsvp === 'confirmed' ? 'badge-emerald' : g.rsvp === 'declined' ? 'badge-rose' : 'badge-gold'}">${g.rsvp === 'confirmed' ? 'مؤكد' : g.rsvp === 'declined' ? 'معتذر' : 'قيد الرد'}</span></td>
-          <td><span class="badge ${g.checkedIn ? 'badge-emerald' : 'badge-gold'}">${g.checkedIn ? 'دخل القاعة (' + g.checkedInAt + ')' : 'لم يدخل بعد'}</span></td>
+          <td><span class="badge ${g.checkedIn ? 'badge-emerald' : 'badge-gold'}">${g.checkedIn ? 'دخل القاعة (' + esc(g.checkedInAt) + ')' : 'لم يدخل بعد'}</span></td>
         </tr>
       `).join('');
 
@@ -176,14 +199,14 @@
         const link = `${baseInv}?guest=${encodeURIComponent(g.code)}`;
         const waText = encodeURIComponent(`أهلاً ${g.name}، يشرفنا دعوتك لحضور ${state.event.title}. افتح بطاقة دعوتك الخاصة وكود الدخول من هنا: ${link}`);
         return `<tr>
-          <td class="num"><strong>${g.code}</strong></td>
-          <td>${g.name}<div class="num" style="font-size:12px; color:var(--text-dim);">${g.phone}</div></td>
-          <td>${g.table}</td>
-          <td class="num">${g.companions}</td>
+          <td class="num"><strong>${esc(g.code)}</strong></td>
+          <td>${esc(g.name)}<div class="num" style="font-size:12px; color:var(--text-dim);">${esc(g.phone)}</div></td>
+          <td>${esc(g.table)}</td>
+          <td class="num">${Number(g.companions || 1)}</td>
           <td><span class="badge ${g.rsvp === 'confirmed' ? 'badge-emerald' : 'badge-gold'}">${g.rsvp === 'confirmed' ? 'مؤكد' : 'قيد الرد'}</span></td>
           <td><span class="badge ${g.checkedIn ? 'badge-emerald' : 'badge-gold'}">${g.checkedIn ? 'دخل' : 'بالانتظار'}</span></td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <a class="btn btn-gold btn-sm" target="_blank" href="https://wa.me/2${g.phone}?text=${waText}">واتساب</a>
+            <a class="btn btn-gold btn-sm" target="_blank" href="https://wa.me/2${encodeURIComponent(g.phone)}?text=${waText}">واتساب</a>
             <a class="btn btn-outline btn-sm" target="_blank" href="${link}">عرض</a>
           </td>
         </tr>`;
@@ -221,19 +244,28 @@
       const g = state.guests.find(x => x.code.toUpperCase() === code);
       if (!g) {
         box.className = 'scan-res scan-bad';
-        box.innerHTML = `تذكرة غير صالحة أو غير مسجلة في القائمة (${code})`;
+        box.innerHTML = `تذكرة غير صالحة أو غير مسجلة في القائمة (${esc(code)})`;
         return;
+      }
+      if (state.event && state.event.date) {
+        const evDate = new Date(state.event.date + 'T00:00:00');
+        const diffDays = Math.floor((evDate.getTime() - Date.now()) / 86400000);
+        if (diffDays > 1) {
+          box.className = 'scan-res scan-bad';
+          box.innerHTML = `لا يمكن تسجيل الدخول قبل موعد الحفل بـ ${diffDays} يوماً (موعد الحفل: ${esc(state.event.date)})`;
+          return;
+        }
       }
       if (g.checkedIn) {
         box.className = 'scan-res scan-bad';
-        box.innerHTML = `تحذير أمني: هذه التذكرة مُستخدمة مسبقاً!<br><small>الضيف: ${g.name} • تم الدخول الساعة ${g.checkedInAt}</small>`;
+        box.innerHTML = `تحذير أمني: هذه التذكرة مُستخدمة مسبقاً!<br><small>الضيف: ${esc(g.name)} • تم الدخول الساعة ${esc(g.checkedInAt)}</small>`;
         return;
       }
       const nowStr = new Date().toTimeString().slice(0, 5);
       g.checkedIn = true; g.checkedInAt = nowStr;
       DAAWATY.save(state); renderAll();
       box.className = 'scan-res scan-ok';
-      box.innerHTML = `دخول مسموح — أهلاً وسهلاً ${g.name}<br><small>${g.table} • عدد المرافقين المسموح بهم: ${g.companions} • وقت الدخول: ${nowStr}</small>`;
+      box.innerHTML = `دخول مسموح — أهلاً وسهلاً ${esc(g.name)}<br><small>${esc(g.table)} • عدد المرافقين المسموح بهم: ${Number(g.companions || 1)} • وقت الدخول: ${nowStr}</small>`;
     }
     document.getElementById('scan-input').addEventListener('keydown', e => { if (e.key === 'Enter') verifyGateCode(); });
 
