@@ -287,7 +287,7 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'daawaty-guests.csv'; a.click();
     }
 
-    renderAll();
+    if (_session && _session.name) renderAll();
   </script>
 </body>
 </html>
