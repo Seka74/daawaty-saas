@@ -1,0 +1,10 @@
+{
+  "name": "Daawaty — دعوات الزفاف والفعاليات الذكية",
+  "short_name": "Daawaty",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09080e",
+  "theme_color": "#d4af37",
+  "dir": "rtl",
+  "lang": "ar"
+}
