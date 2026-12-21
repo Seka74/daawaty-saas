@@ -242,9 +242,15 @@
 
     function saveRsvp() {
       const g = state.guests.find(x => x.code === guestCode) || state.guests[0];
-      g.rsvp = document.getElementById('rsvp-status').value;
-      g.companions = Number(document.getElementById('rsvp-comp').value) || 1;
-      g.notes = document.getElementById('rsvp-notes').value.trim();
+      const maxAllowed = Math.max(1, Math.min(6, Number(g.maxCompanions || g.companions || 4)));
+      const reqComp = Math.floor(Number(document.getElementById('rsvp-comp').value) || 1);
+      if (reqComp < 1 || reqComp > maxAllowed) {
+        document.getElementById('rsvp-comp').value = Math.min(maxAllowed, Math.max(1, reqComp));
+        return DAAWATY.toast(`الحد الأقصى المسموح به للمرافقين في دعوتك هو ${maxAllowed}`);
+      }
+      g.rsvp = document.getElementById('rsvp-status').value === 'declined' ? 'declined' : 'confirmed';
+      g.companions = reqComp;
+      g.notes = document.getElementById('rsvp-notes').value.trim().slice(0, 200);
       DAAWATY.save(state);
       renderInvite();
       DAAWATY.toast('تم حفظ تأكيد حضورك بنجاح');
