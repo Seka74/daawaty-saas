@@ -25,6 +25,21 @@
   </style>
 </head>
 <body>
+<div id="fox-global-demo-banner" dir="rtl" style="position:sticky;top:0;z-index:99999;background:linear-gradient(90deg,#1e1b4b,#312e81);color:#fef08a;padding:10px 16px;text-align:center;font-family:Cairo,Segoe UI,Tahoma,sans-serif;font-size:13px;font-weight:700;border-bottom:2px solid #f59e0b;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+  🧪 وضع العرض التجريبي (Demo Mode) — هذه الصفحة للعرض التفاعلي فقط؛ لا يتم جمع بيانات حقيقية أو رفع مستندات أو تحصيل مدفوعات حقيقية.
+</div>
+<script id="fox-demo-lock-script">
+(function(){
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('input[type="file"]').forEach(function(inp){
+      inp.disabled = true;
+      inp.title = 'رفع الملفات والمستندات معطّل في وضع العرض التجريبي';
+      inp.style.opacity = '0.5';
+      inp.style.cursor = 'not-allowed';
+    });
+  });
+})();
+</script>
   <div style="background:#0f172a;color:#fbbf24;text-align:center;padding:7px 12px;font-size:12.5px;font-weight:800;border-bottom:1px solid rgba(251,191,36,.3)">نموذج ديمو تجريبي (Demo) — للعرض وتجربة الدعوات فقط؛ لا تُدخل بيانات حقيقية</div>
   <header class="dw-nav">
     <div class="dw-nav-in">
@@ -51,9 +66,9 @@
       <div>
         <span class="badge badge-gold">دعوات إلكترونية فاخرة + تذاكر QR لمنع الدخول العشوائي</span>
         <h1>دعوة فرح تليق بضيوفك.. ونظام بوابة ذكي يمنع تكرار التذكرة</h1>
-        <p>تجربتان منفصلتان تماماً: بطاقة دعوة رقمية ملكية باسم كل ضيف فيها تأكيد الحضور والمرافقين واللوكيشن والنقوط الإلكتروني ودفتر التهاني، ولوحة تحكم مستقلة للقاعة والعرسان فيها استيراد الضيوف وإرسال واتساب بضغطة زر ومسح QR على الباب!</p>
+        <p>تجربتان منفصلتان تماماً: بطاقة دعوة رقمية ملكية باسم كل ضيف فيها تأكيد الحضور والمرافقين واللوكيشن وتهنئة نصية (تجريبي) ودفتر التهاني، ولوحة تحكم مستقلة للقاعة والعرسان فيها استيراد الضيوف وإرسال واتساب بضغطة زر ومسح QR على الباب!</p>
         <div style="display:flex; gap:12px; flex-wrap:wrap;">
-          <a href="invite.html?guest=DW-1001" class="btn btn-gold btn-lg">معاينة بطاقة دعوة ضيف VIP</a>
+          <a href="invite.html?guest=DW-DEMO9X4K2M" class="btn btn-gold btn-lg">معاينة بطاقة دعوة ضيف VIP</a>
           <a href="host.html" class="btn btn-outline btn-lg">لوحة تحكم القاعة والعرسان</a>
         </div>
       </div>
@@ -61,9 +76,9 @@
         <span class="badge badge-gold" style="margin-bottom:12px;">نموذج بطاقة VIP حية</span>
         <div class="serif" style="font-size:38px; color:var(--gold); margin-bottom:4px;">يوسف &amp; سلمى</div>
         <p style="font-size:14.5px; color:var(--text-muted); margin-bottom:18px;">دعوة خاصة لـ <strong>م. كريم عبد الرحمن</strong> • طاولة 1 (VIP)</p>
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=DW-1001" alt="QR" style="width:150px; height:150px; background:#fff; padding:8px; border-radius:14px; margin-bottom:16px;">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'><rect width='160' height='160' fill='%23ffffff'/><rect x='14' y='14' width='42' height='42' fill='none' stroke='%230f172a' stroke-width='8'/><rect x='26' y='26' width='18' height='18' fill='%230f172a'/><rect x='104' y='14' width='42' height='42' fill='none' stroke='%230f172a' stroke-width='8'/><rect x='116' y='26' width='18' height='18' fill='%230f172a'/><rect x='14' y='104' width='42' height='42' fill='none' stroke='%230f172a' stroke-width='8'/><rect x='26' y='116' width='18' height='18' fill='%230f172a'/><text x='80' y='92' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='bold' fill='%230f172a'>DEMO QR</text></svg>" alt="QR" style="width:150px; height:150px; background:#fff; padding:8px; border-radius:14px; margin-bottom:16px;">
         <div style="font-size:13px; color:var(--emerald); font-weight:800; margin-bottom:16px;">كود دخول شخصي يُمسح مرة واحدة فقط على البوابة</div>
-        <a href="invite.html?guest=DW-1001" class="btn btn-gold" style="width:100%;">افتح الدعوة الكاملة وتفاعل معها</a>
+        <a href="invite.html?guest=DW-DEMO9X4K2M" class="btn btn-gold" style="width:100%;">افتح الدعوة الكاملة وتفاعل معها</a>
       </div>
     </div>
   </section>
@@ -127,9 +142,27 @@
           <div class="serif" style="font-size:30px; color:${t.accent};">${t.name}</div>
           <p style="font-size:13.5px; opacity:0.8; margin-top:4px;">دعوة باسم الضيف + عداد تنازلي + QR شخصي + دفتر تهاني</p>
         </div>
-        <a href="invite.html?guest=DW-1001&theme=${t.id}" class="btn btn-sm" style="background:${t.accent}; color:#111; margin-top:16px; width:fit-content;">معاينة هذا الثيم</a>
+        <a href="invite.html?guest=DW-DEMO9X4K2M&theme=${t.id}" class="btn btn-sm" style="background:${t.accent}; color:#111; margin-top:16px; width:fit-content;">معاينة هذا الثيم</a>
       </div>
     `).join('');
   </script>
+
+<section id="fox-legal-policies" dir="rtl" style="max-width:1100px;margin:32px auto;padding:20px;border-radius:16px;background:rgba(15,23,42,0.92);color:#e2e8f0;border:1px solid rgba(148,163,184,0.25);font-family:Cairo,Segoe UI,Tahoma,sans-serif;font-size:13px;line-height:1.8;">
+  <h3 style="margin:0 0 10px;color:#38bdf8;font-size:16px;">📋 السياسات والشروط الرسمية — FOX Agency &amp; FOX Systems</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+    <div><strong>🔒 سياسة الخصوصية:</strong> تعمل الأنظمة المكتبية محلياً على جهاز العميل (SQLite). أي مزامنة سحابية (FOX Live / Telegram) اختيارية بالكامل (Opt-in) ولا تعمل إلا بتفعيل صريح من المدير. في صفحات العرض التجريبي (Demo) لا تُجمع بيانات أو مستندات حقيقية.</div>
+    <div><strong>↩️ سياسة الاسترجاع والدعم:</strong> قبل الشراء يُتاح عرض وتجربة كاملة للنظام. يتم تسليم التفعيل بعد تأكيد التوافق التشغيلي؛ ويشمل الدعم الفني التثبيت وحل الأعطال البرمجية وفق الباقة المتفق عليها.</div>
+    <div><strong>📜 شروط الترخيص والأسعار:</strong> الترخيص مرتبط بجهاز واحد (Ed25519) غير قابل للنقل دون موافقة رسمية. أسعار FLASH TAP NFC ثابتة ومستقلة (ستاند 550 ج.م (3 بـ 1,500 ج.م) | بطاقة 300 ج.م | ميدالية 200 ج.م) ولا تخضع لخصومات باقات أخرى.</div>
+  </div>
+</section>
+
+<!-- FOX_AGENCY_LEAD_BAR -->
+<div style="margin:24px auto 0;max-width:1100px;padding:14px 18px;border-radius:12px;background:#0f172a;color:#f8fafc;border:1px solid #334155;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;direction:rtl;font-family:Segoe UI,Tahoma,sans-serif;font-size:13px">
+  <div><strong style="color:#fb923c">تطوير FOX Agency</strong> — للاستفسار عن الشراكة أو بايلوت أو تخصيص نظام لنشاطك: <strong style="direction:ltr;display:inline-block">01558565832</strong></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a href="https://wa.me/201558565832?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%AD%D9%88%D9%84%20%D9%85%D9%86%D8%B5%D8%A7%D8%AA%20FOX%20Agency" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:8px;background:#047857;color:#fff;text-decoration:none;font-weight:700">تواصل واتساب الرسمي</a>
+    <a href="https://seka74.github.io/fox-agency/" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:8px;background:#1e293b;color:#f8fafc;border:1px solid #475569;text-decoration:none;font-weight:700">كل مشاريع FOX Agency</a>
+  </div>
+</div>
 </body>
 </html>
